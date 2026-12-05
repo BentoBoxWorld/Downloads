@@ -70,6 +70,11 @@ export class WeblinkSync {
     }
 
     private async pull(): Promise<void> {
-        await execFileP('git', ['pull', '--ff-only', '--depth', '1'], { cwd: this.localPath });
+        // `git pull --ff-only` on a shallow clone fails once history diverges
+        // from the single fetched commit, leaving the clone stale forever.
+        // The clone is a read-only mirror, so fetch the tip and hard-reset.
+        const { branch } = this.config;
+        await execFileP('git', ['fetch', '--depth', '1', 'origin', branch], { cwd: this.localPath });
+        await execFileP('git', ['reset', '--hard', 'FETCH_HEAD'], { cwd: this.localPath });
     }
 }
