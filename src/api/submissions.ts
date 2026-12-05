@@ -165,14 +165,14 @@ export class SubmissionManager {
         // 10. Open the PR.
         try {
             const pretty = JSON.stringify(parsed, null, 2);
-            const updatedCatalog = this.patchedCatalog({
+            const catalogEntry: CatalogEntryInput = {
                 id: `${gameMode}/${name}`,
                 displayName,
                 description,
                 authorDiscordId: ar.user.id,
                 authorUsername: r.body.username || '',
                 tags,
-            });
+            };
 
             const prUrl = await this.openPullRequest({
                 discordUserId: ar.user.id,
@@ -181,7 +181,7 @@ export class SubmissionManager {
                 displayName,
                 statsSummary: summariseStats(stats, displayName, gameMode, name),
                 blueprintBody: pretty,
-                catalogBody: updatedCatalog,
+                catalogEntry,
             });
 
             // Record locally.
@@ -242,36 +242,6 @@ export class SubmissionManager {
 
     // ----- GitHub plumbing -----
 
-    private patchedCatalog(entry: {
-        id: string;
-        displayName: string;
-        description: string[];
-        authorDiscordId: string;
-        authorUsername: string;
-        tags: string[];
-    }): string {
-        // Read current catalog.json from the weblink clone (or default to empty).
-        const catalogPath = path.join(this.weblink.blueprintsDir, 'catalog.json');
-        let overlay: CatalogOverlay = {};
-        if (fs.existsSync(catalogPath)) {
-            try {
-                overlay = JSON.parse(fs.readFileSync(catalogPath, 'utf-8'));
-            } catch {
-                /* fall through to empty */
-            }
-        }
-        overlay.blueprints ??= {};
-        overlay.blueprints[entry.id] = {
-            displayName: entry.displayName,
-            description: entry.description,
-            author: entry.authorUsername || `Discord:${entry.authorDiscordId}`,
-            authorLink: `https://discord.com/users/${entry.authorDiscordId}`,
-            tags: entry.tags.length ? entry.tags : undefined,
-            license: 'EPL-2.0',
-        };
-        return JSON.stringify(overlay, null, 2) + '\n';
-    }
-
     private async openPullRequest(args: {
         discordUserId: string;
         gameMode: string;
@@ -279,7 +249,7 @@ export class SubmissionManager {
         displayName: string;
         statsSummary: string;
         blueprintBody: string;
-        catalogBody: string;
+        catalogEntry: CatalogEntryInput;
     }): Promise<string> {
         if (!this.cfg || !this.octokit) throw new Error('submissions disabled');
         const { owner, repo } = this.cfg.weblinkRepo;
@@ -312,8 +282,12 @@ export class SubmissionManager {
             content: Buffer.from(args.blueprintBody, 'utf-8').toString('base64'),
         });
 
-        // Commit catalog (need its current SHA to update in place).
+        // Commit catalog. Patch the catalog.json that is on the new branch
+        // (i.e. the live base branch) rather than the local weblink clone,
+        // which may be stale: writing a stale copy back would silently drop
+        // entries merged since the clone was last refreshed.
         let catalogSha: string | undefined;
+        let currentCatalog: string | undefined;
         try {
             const existing = await this.octokit.rest.repos.getContent({
                 owner,
@@ -323,8 +297,13 @@ export class SubmissionManager {
             });
             if (!Array.isArray(existing.data) && existing.data.type === 'file') {
                 catalogSha = existing.data.sha;
+                currentCatalog = Buffer.from(
+                    (existing.data as { content?: string }).content ?? '',
+                    'base64',
+                ).toString('utf-8');
             }
-        } catch {
+        } catch (err) {
+            if ((err as { status?: number }).status !== 404) throw err;
             /* no catalog yet */
         }
         await this.octokit.rest.repos.createOrUpdateFileContents({
@@ -333,7 +312,7 @@ export class SubmissionManager {
             branch,
             path: 'blueprints/catalog.json',
             message: `Update catalog for ${args.gameMode}/${args.name}`,
-            content: Buffer.from(args.catalogBody, 'utf-8').toString('base64'),
+            content: Buffer.from(patchCatalog(currentCatalog, args.catalogEntry), 'utf-8').toString('base64'),
             sha: catalogSha,
         });
 
@@ -415,4 +394,32 @@ function summariseStats(
         lines.push(`- **Top entities:** ${entities}`);
     }
     return lines.join('\n');
+}
+
+export interface CatalogEntryInput {
+    id: string;
+    displayName: string;
+    description: string[];
+    authorDiscordId: string;
+    authorUsername: string;
+    tags: string[];
+}
+
+/**
+ * Add (or replace) one entry in a catalog.json body, keeping every other
+ * entry. Throws if the existing body is not valid JSON, so a corrupt
+ * catalog is never overwritten with a near-empty one.
+ */
+export function patchCatalog(current: string | undefined, entry: CatalogEntryInput): string {
+    const overlay: CatalogOverlay = current?.trim() ? JSON.parse(current) : {};
+    overlay.blueprints ??= {};
+    overlay.blueprints[entry.id] = {
+        displayName: entry.displayName,
+        description: entry.description,
+        author: entry.authorUsername || `Discord:${entry.authorDiscordId}`,
+        authorLink: `https://discord.com/users/${entry.authorDiscordId}`,
+        tags: entry.tags.length ? entry.tags : undefined,
+        license: 'EPL-2.0',
+    };
+    return JSON.stringify(overlay, null, 2) + '\n';
 }
