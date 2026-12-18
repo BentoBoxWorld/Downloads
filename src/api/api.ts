@@ -26,6 +26,7 @@ import { AdminGithubConfig, AdminManager } from './admin';
 import { AuthConfig, AuthManager } from './auth';
 import { BlogConfig, BlogManager } from './blog';
 import { ConfigStore } from './configStore';
+import { pickJarAsset } from './jarAsset';
 import { SubmissionManager } from './submissions';
 import { ServerStats } from './serverStats';
 import { StatsManager } from './stats';
@@ -36,21 +37,6 @@ const { throttling } = require('@octokit/plugin-throttling');
 try {
     fs.mkdirSync('./../data', { recursive: true });
 } catch (e) {}
-
-/**
- * Pick the plugin JAR from a release's assets: the only asset if there is
- * one, otherwise the last one named like `Name-1.2.3[-SNAPSHOT-b45].jar`.
- */
-function pickJarAsset<T extends { name: string }>(assets: T[]): T | undefined {
-    if (assets.length === 1) return assets[0];
-    let picked: T | undefined;
-    for (const asset of assets) {
-        if (asset.name.toLowerCase().match(`[a-zA-Z]{3,20}-[0-9.]{1,10}(?:-snapshot-b[0-9]{0,20})?.jar`)) {
-            picked = asset;
-        }
-    }
-    return picked;
-}
 
 export default class ApiManager {
     config: ConfigObject;
@@ -516,15 +502,16 @@ export default class ApiManager {
 
         const addonDatabase: DatabaseModel | null = await this.jarCache.findOne({ where: { name: addon.name } });
 
-        if (addonDatabase && String(latestRelease.data.id) === String(addonDatabase.releaseId)) return;
-
-        const releaseFiles = await this.octokit.rest.repos.listReleaseAssets({
-            owner: addon.github.split('/')[0],
-            repo: addon.github.split('/')[1],
-            release_id: latestRelease.data.id,
-        });
-        const assetURL = pickJarAsset(releaseFiles.data);
+        const assetURL = pickJarAsset(latestRelease.data.assets, addon);
         if (!assetURL) return;
+        // Compare the file name too: a release's assets can be corrected after we cached it.
+        if (
+            addonDatabase &&
+            String(latestRelease.data.id) === String(addonDatabase.releaseId) &&
+            assetURL.name === addonDatabase.releaseJarFile
+        ) {
+            return;
+        }
         const asset = await this.octokit.rest.repos.getReleaseAsset({
             owner: addon.github.split('/')[0],
             repo: addon.github.split('/')[1],
@@ -904,7 +891,7 @@ export default class ApiManager {
             release_id: release.data.id,
         });
 
-        const assetURL = pickJarAsset(releaseFiles.data);
+        const assetURL = pickJarAsset(releaseFiles.data, addon);
         if (!assetURL) return;
         const asset = await this.octokit.rest.repos.getReleaseAsset({
             owner: addon.github.split('/')[0],
