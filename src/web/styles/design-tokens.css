@@ -354,3 +354,26 @@ body[data-route="/contributors"] { background-image: none !important; }
 }
 @media (max-width: 600px) { .bb-contrib-tip { display: none !important; } }
 @media (prefers-reduced-motion: reduce) { .bb-contrib-wall img { transition: none; } }
+
+/* Home page link to the contributors page */
+.bb-contrib-strip {
+  display: flex; align-items: center; gap: 16px 24px; margin-top: 48px; padding-top: 28px;
+  border-top: 1px solid var(--bb-line);
+}
+.bb-contrib-strip p { flex: 1; margin: 0; font-size: 16px; line-height: 1.45; }
+.bb-contrib-faces { display: flex; flex: none; width: 350px; height: 44px; }
+.bb-contrib-faces img {
+  width: 44px; height: 44px; margin-right: -10px; border-radius: 50%; object-fit: cover;
+  border: 2px solid var(--bb-paper); background: var(--bb-paper-2);
+}
+@media (max-width: 900px) {
+  .bb-contrib-strip { flex-direction: column; align-items: flex-start; }
+  .bb-contrib-strip p { flex: none; min-height: 2.9em; }
+  /* Faces that don't fit wrap out of sight instead of being cut in half. */
+  .bb-contrib-faces { width: 100%; padding-right: 10px; flex-wrap: wrap; overflow: hidden; }
+}
+
+/* Headline numbers that count up (CountUp.tsx) */
+.bb-count { position: relative; display: inline-block; font-variant-numeric: tabular-nums; }
+.bb-counting > :first-child { opacity: 0; }
+.bb-counting > :last-child { position: absolute; left: 0; top: 0; white-space: nowrap; }

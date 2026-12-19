@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faDiscord, faGithub } from '@fortawesome/free-brands-svg-icons';
 import { faBook } from '@fortawesome/free-solid-svg-icons';
+import CountUp from './CountUp';
 import { Contributor, ContributorList, GetContributors } from '../ApiRequestManager';
 
 const TOP = 5;
@@ -22,7 +23,9 @@ function Avatar({ person, size }: Readonly<{ person: Contributor; size: number }
 function Total({ value, label }: Readonly<{ value: number; label: string }>) {
     return (
         <div className="bb-contrib-total">
-            <dd>{num(value)}</dd>
+            <dd>
+                <CountUp value={value} />
+            </dd>
             <dt>{label}</dt>
         </div>
     );
@@ -32,6 +35,8 @@ export default function Contributors() {
     const [data, setData] = useState<ContributorList | null>(null);
     const [failed, setFailed] = useState(false);
     useEffect(() => {
+        // Links here sit far down other pages, and the router keeps their scroll position.
+        window.scrollTo(0, 0);
         GetContributors()
             .then(setData)
             .catch(() => setFailed(true));

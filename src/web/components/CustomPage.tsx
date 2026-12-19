@@ -10,6 +10,7 @@ import {
     faLink,
     faCheck,
 } from '@fortawesome/free-solid-svg-icons';
+import CountUp from './CountUp';
 import { AddonType } from '../../config';
 
 /* ── Number formatting ────────────────────────────────────────── */
@@ -477,7 +478,7 @@ export default function CustomPage(props: Readonly<{ addonTypes: AddonType[] }>)
                                 color: 'var(--bb-ink)',
                             }}
                         >
-                            {lifetimeDownloads.toLocaleString()}
+                            <CountUp value={lifetimeDownloads} />
                         </span>
                         <span style={{ fontSize: 12, color: 'var(--bb-mute)' }}>
                             downloads across all addons
