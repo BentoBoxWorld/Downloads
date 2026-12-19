@@ -17,6 +17,22 @@ export async function GetBlueprints(): Promise<BlueprintCatalog> {
     return (await axios.get('/api/blueprints')).data;
 }
 
+export interface Contributor {
+    login: string;
+    commits: number;
+    projects: number;
+    avatar: string | null;
+}
+
+export interface ContributorList {
+    projects: number;
+    contributors: Contributor[];
+}
+
+export async function GetContributors(): Promise<ContributorList> {
+    return (await axios.get('/api/contributors')).data;
+}
+
 export async function GetServerCount(): Promise<number> {
     return (await axios.get('/api/stats')).data.servers;
 }

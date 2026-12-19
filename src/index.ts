@@ -90,6 +90,8 @@ app.get('/api/stats', wrap(apiManager.serverStats.handleGet as (...a: unknown[])
 app.get('/api/stats/addons', wrap(apiManager.stats.handleSummary as (...a: unknown[]) => unknown));
 app.get('/api/badge/:metric', wrap(apiManager.stats.handleBadgeJson as (...a: unknown[]) => unknown));
 app.get('/api/badge/:addon/:metric', wrap(apiManager.stats.handleBadgeJson as (...a: unknown[]) => unknown));
+app.get('/api/contributors', wrap(apiManager.contributors.handleGet as (...a: unknown[]) => unknown));
+app.get('/contributors/avatars/:file', wrap(apiManager.contributors.handleAvatar as (...a: unknown[]) => unknown));
 app.get('/api/me', wrap(apiManager.auth.handleMe as (...a: unknown[]) => unknown));
 app.post(
     '/api/me/delete',
