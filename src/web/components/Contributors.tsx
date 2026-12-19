@@ -65,11 +65,11 @@ export default function Contributors() {
             </section>
 
             {!data && (
-                <p className="bb-contrib-status" role="status">
+                <output className="bb-contrib-status">
                     {failed
                         ? 'The contributor list could not be loaded. Please try again in a few minutes.'
                         : 'Loading contributors…'}
-                </p>
+                </output>
             )}
 
             {data && (

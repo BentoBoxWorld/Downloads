@@ -98,7 +98,9 @@ export class ContributorsManager {
 
     /** Refresh if the saved list is missing or old, then daily. Call once. */
     start(): void {
-        const run = () => this.refresh().catch((e) => console.error('[contributors] refresh failed:', e?.message ?? e));
+        const run = (): void => {
+            this.refresh().catch((e) => console.error('[contributors] refresh failed:', e?.message ?? e));
+        };
         if (Date.now() - (this.state?.updatedAt ?? 0) > MAX_AGE_MS) run();
         cron.schedule('41 4 * * *', run);
     }
