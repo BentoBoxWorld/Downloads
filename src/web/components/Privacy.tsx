@@ -5,7 +5,7 @@ export default function PrivacyPage() {
     return (
         <article css={tw`max-w-none text-gray-800`}>
             <h1 css={tw`text-3xl font-bold mb-2`}>Privacy Policy</h1>
-            <p css={tw`text-sm text-gray-500 mb-6`}>Last updated: 2026-04-24</p>
+            <p css={tw`text-sm text-gray-500 mb-6`}>Last updated: 2026-12-19</p>
 
             <Section title="What we store">
                 <ul css={tw`list-disc ml-6`}>
@@ -31,6 +31,23 @@ export default function PrivacyPage() {
                 </p>
             </Section>
 
+            <Section title="GitHub contributors">
+                <p>
+                    Our{' '}
+                    <a href="/contributors" css={tw`text-blue-700 underline`}>
+                        Contributors
+                    </a>{' '}
+                    page lists people who have committed to public BentoBoxWorld repositories. For each person we store
+                    their GitHub username, account ID and avatar, and how many commits they have made to how many of our
+                    projects. This comes from GitHub&rsquo;s public data and is refreshed daily. We do not collect names
+                    or email addresses from commits.
+                </p>
+                <p css={tw`mt-2`}>
+                    We keep our own copy of each avatar, so viewing the page does not send your information to GitHub.
+                    If you would like to be removed from the page, contact us on the BentoBox Discord.
+                </p>
+            </Section>
+
             <Section title="What we share">
                 <p>
                     Your Discord user ID is included in the body of the public pull request opened when you submit a
@@ -53,8 +70,7 @@ export default function PrivacyPage() {
                 </p>
                 <p css={tw`mt-2`}>
                     California residents have the right under the CCPA to know what personal information we hold and
-                    to request its deletion. The two paragraphs above describe our complete data holdings and our
-                    deletion process.
+                    to request its deletion. This policy describes our complete data holdings and our deletion process.
                 </p>
             </Section>
 
