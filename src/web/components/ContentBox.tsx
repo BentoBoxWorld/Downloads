@@ -10,6 +10,7 @@ const CustomPage = React.lazy(() => import('./CustomPage'));
 const ThirdPartyPage = React.lazy(() => import('./ThirdParty'));
 const BlueprintsPage = React.lazy(() => import('./Blueprints'));
 const SubmitPage = React.lazy(() => import('./Submit'));
+const ContributorsPage = React.lazy(() => import('./Contributors'));
 const TermsPage = React.lazy(() => import('./Terms'));
 const PrivacyPage = React.lazy(() => import('./Privacy'));
 const AccountPage = React.lazy(() => import('./Account'));
@@ -166,6 +167,11 @@ export default function ContentBox() {
                         <Route path="/submit">
                             <Suspense fallback={<div />}>
                                 <SubmitPage />
+                            </Suspense>
+                        </Route>
+                        <Route path="/contributors">
+                            <Suspense fallback={<div />}>
+                                <ContributorsPage />
                             </Suspense>
                         </Route>
                         <Route path="/account">

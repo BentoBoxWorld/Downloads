@@ -35,6 +35,7 @@ const COLUMNS: { title: string; links: ColumnLink[] }[] = [
         links: [
             { label: 'Documentation', href: 'https://docs.bentobox.world/', icon: faQuestion },
             { label: 'GitHub', href: 'https://github.com/BentoBoxWorld' },
+            { label: 'Contributors', to: '/contributors' },
             { label: 'Submit a blueprint', to: '/submit', icon: faPaperPlane },
             { label: 'Discord community', href: 'https://discord.gg/KwjFBUaNSt' },
         ],

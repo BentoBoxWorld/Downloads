@@ -26,6 +26,7 @@ import { AdminGithubConfig, AdminManager } from './admin';
 import { AuthConfig, AuthManager } from './auth';
 import { BlogConfig, BlogManager } from './blog';
 import { ConfigStore } from './configStore';
+import { ContributorsManager } from './contributors';
 import { pickJarAsset } from './jarAsset';
 import { SubmissionManager } from './submissions';
 import { ServerStats } from './serverStats';
@@ -84,6 +85,10 @@ export default class ApiManager {
         octokit: () => this.octokit,
         curseforgeKey: this.loadCurseforgeKey(),
     });
+    contributors: ContributorsManager = new ContributorsManager(
+        () => this.octokit,
+        this.loadContributorAliases(),
+    );
     blog: BlogManager = new BlogManager(this.auth, this.blogSequelize, this.loadBlogConfig());
 
     jarSequelize = new Sequelize('database', 'user', 'password', {
@@ -155,6 +160,7 @@ export default class ApiManager {
     start(): void {
         this.auth.start();
         this.serverStats.start();
+        this.contributors.start();
         this.blog.start();
 
         this.cachesReady = Promise.all([
@@ -296,6 +302,14 @@ export default class ApiManager {
             /* env.json is optional */
         }
         return new WeblinkSync(overrides);
+    }
+
+    private loadContributorAliases(): Record<string, string> {
+        try {
+            return require('./../../env.json')?.contributor_aliases ?? {};
+        } catch {
+            return {}; // env.json is optional
+        }
     }
 
     private loadSubmissionsConfig() {

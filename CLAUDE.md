@@ -30,7 +30,7 @@ yarn site               # Frontend-only dev rebuild + start server
 
 **Frontend** (`src/web/`):
 - React 17 SPA with React Router, styled with Tailwind CSS + twin.macro/styled-components
-- Pages: Presets (`/`), Custom builder (`/custom`), Third-party catalog (`/thirdparty`), Blueprints (`/blueprints`), Submit (`/submit`), Account (`/account`), Terms (`/terms`), Privacy (`/privacy`)
+- Pages: Presets (`/`), Custom builder (`/custom`), Third-party catalog (`/thirdparty`), Blueprints (`/blueprints`), Submit (`/submit`), Contributors (`/contributors`), Account (`/account`), Terms (`/terms`), Privacy (`/privacy`)
 - Components in `src/web/components/`, API calls via `src/web/ApiRequestManager.ts` using SWR
 
 **Configuration files** (project root, read at runtime from `../` relative to `dist/`):
@@ -59,6 +59,11 @@ yarn site               # Frontend-only dev rebuild + start server
 - Scheduled posts have `status='scheduled'` and a future `publishedAt`. A per-minute cron promotes them to `published` and fires the Discord webhook at promotion time, not at scheduling time.
 - Comments: optional Giscus integration. When `env.giscus` is present (with `repo`, `repoId`, `category`, `categoryId`), each post page embeds the widget below the body. The CSP allowlist for `giscus.app` (script/frame/connect) is added unconditionally; nothing renders when `env.giscus` is missing because `/api/blog/comments-config` returns `null`.
 - Phase scope: Phase 1 = list + permalink + RSS + OG + Discord webhook + image uploads + draft/publish, single author. Phase 2 added tags + tag archive, code highlighting, GFM callouts, scheduled publishing, sitemap. Phase 3 (current) adds the multi-author grant UI in admin (Authors tab), public substring search across title/summary/body, and opt-in Giscus comments. Phase 4 candidates: dev.to cross-post button, nightly git backup of post markdown, Plausible/Umami analytics, Mermaid diagrams, series support.
+
+**Contributors page** (`src/api/contributors.ts`, `src/web/components/Contributors.tsx`):
+- `ContributorsManager` totals commits per person across all public, non-fork `BentoBoxWorld` repos. It refreshes daily (04:41) and at startup when the saved list is over 20 hours old. Saved in `data/Contributors.json`; a failed refresh keeps the previous list.
+- Avatars are copied to `data/contributors/` and served from `/contributors/avatars/<file>`, so visitors never contact GitHub and the CSP stays closed.
+- `IGNORED` at the top of the file lists automation that GitHub reports as users. `env.contributor_aliases` (`{ "second-login": "main-login" }`) counts second accounts under the main one; keep real aliases out of the repo. Endpoint: `GET /api/contributors`.
 
 **Stats + README badges** (`src/api/stats.ts`, `src/api/badge.ts`, `src/api/models/stats.ts`, `src/api/serverStats.ts`):
 - `ServerStats` owns the public BentoBox server count (bStats 24h peak, floored to 100s, ratcheted) shown on the landing page and on `/badge/servers.svg`.
