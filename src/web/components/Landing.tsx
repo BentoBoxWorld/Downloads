@@ -10,6 +10,8 @@ import {
     faArrowRight,
     faHeart,
 } from '@fortawesome/free-solid-svg-icons';
+import ContributorsStrip from './ContributorsStrip';
+import CountUp from './CountUp';
 import PresetsPage from './PresetsPage';
 import { PresetsEntity } from '../../config';
 import { GetServerCount } from '../ApiRequestManager';
@@ -59,7 +61,7 @@ function StatCell({
     last,
 }: Readonly<{
     label: string;
-    value: string;
+    value: React.ReactNode;
     sub?: string;
     last?: boolean;
 }>) {
@@ -371,7 +373,11 @@ export default function Landing({ presets }: Readonly<LandingProps>) {
                                 background: 'rgba(245, 241, 232, 0.6)',
                             }}
                         >
-                            <StatCell label="Servers running" value={serversLabel} sub="and counting" />
+                            <StatCell
+                                label="Servers running"
+                                value={<CountUp value={servers} suffix="+" />}
+                                sub="and counting"
+                            />
                             <StatCell label="Game modes" value="11" sub="first-party" />
                             <StatCell label="Addons" value="20+" sub="mix and match" />
                             <StatCell
@@ -536,6 +542,7 @@ export default function Landing({ presets }: Readonly<LandingProps>) {
                             </div>
                         </aside>
                     </div>
+                    <ContributorsStrip />
                 </div>
             </section>
 
