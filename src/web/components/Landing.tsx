@@ -257,7 +257,7 @@ export default function Landing({ presets }: Readonly<LandingProps>) {
                                 }}
                             >
                                 <span>Compatible with</span>
-                                {['26.3', '26.2', '26.1', '1.21', '1.20', '1.19', '1.18'].map((v) => (
+                                {['26.4', '26.3', '26.2', '26.1', '1.21', '1.20', '1.19', '1.18'].map((v) => (
                                     <span
                                         key={v}
                                         style={{
@@ -382,7 +382,7 @@ export default function Landing({ presets }: Readonly<LandingProps>) {
                             <StatCell label="Addons" value="20+" sub="mix and match" />
                             <StatCell
                                 label="Versions"
-                                value="MC 1.15–26.3"
+                                value="MC 1.15–26.4"
                                 sub="always current"
                                 last
                             />
