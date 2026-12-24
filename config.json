@@ -273,7 +273,7 @@
       "name": "ChunkBlock",
       "github": "BentoBoxWorld/ChunkBlock",
       "ci": "BentoBoxWorld/ChunkBlock",
-      "description": "**One Block, One Chunk**\n\nYou start on a single magic block, confined to a single chunk. Everything beyond it is a forbidden zone — you literally cannot leave. Mine the magic block, build, and raise your island level: every level unlocks the next chunk in a spiral of rings around your starting chunk. Lose levels (deaths, removing blocks) and your outermost chunks lock again — your builds stay, but you can't reach them until you earn the level back.",
+      "description": "**One Block, One Chunk**\n\nYou start on a single magic block, confined to a single void chunk. Everything beyond it is a forbidden zone — you literally cannot leave until... Mine the magic one block, build, and raise your island level: every level unlocks the next chunk in a spiral of rings around your starting chunk. Lose levels (deaths, removing blocks) and your outermost chunks lock again — your builds stay, but you can't reach them until you earn the level back.",
       "gamemode": true,
       "versions": {
         "26.3": "1.4.1",
@@ -418,7 +418,7 @@
       "description": "**Challenges** lets you create Challenges for your **players to complete**, with rewards and optional levels to unlock.\n\nCreated and maintained by [BONNe](https://github.com/BONNe).",
       "gamemode": false,
       "versions": {
-        "26.3": "1.8.1",
+        "26.3": "1.9.0",
         "26.2": "1.8.1",
         "26.1.2": "1.8.1",
         "26.1.1": "1.8.1",
