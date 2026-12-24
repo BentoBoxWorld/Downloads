@@ -60,6 +60,9 @@ yarn site               # Frontend-only dev rebuild + start server
 - Comments: optional Giscus integration. When `env.giscus` is present (with `repo`, `repoId`, `category`, `categoryId`), each post page embeds the widget below the body. The CSP allowlist for `giscus.app` (script/frame/connect) is added unconditionally; nothing renders when `env.giscus` is missing because `/api/blog/comments-config` returns `null`.
 - Phase scope: Phase 1 = list + permalink + RSS + OG + Discord webhook + image uploads + draft/publish, single author. Phase 2 added tags + tag archive, code highlighting, GFM callouts, scheduled publishing, sitemap. Phase 3 (current) adds the multi-author grant UI in admin (Authors tab), public substring search across title/summary/body, and opt-in Giscus comments. Phase 4 candidates: dev.to cross-post button, nightly git backup of post markdown, Plausible/Umami analytics, Mermaid diagrams, series support.
 
+**Crash reports** (`src/crashReport.ts`):
+- The `uncaughtException` handler calls `reportCrash()`, which logs the stack and posts it to `env.discord_error_webhook_url` (full URL or `/api/webhooks/...` path). The same error is sent once in ten minutes, and at most ten different ones. It must never throw or reject: that would be another uncaught exception, and so an endless loop.
+
 **Contributors page** (`src/api/contributors.ts`, `src/web/components/Contributors.tsx`):
 - `ContributorsManager` totals commits per person across all public, non-fork `BentoBoxWorld` repos. It refreshes daily (04:41) and at startup when the saved list is over 20 hours old. Saved in `data/Contributors.json`; a failed refresh keeps the previous list.
 - Avatars are copied to `data/contributors/` and served from `/contributors/avatars/<file>`, so visitors never contact GitHub and the CSP stays closed.
