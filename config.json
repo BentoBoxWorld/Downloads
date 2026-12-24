@@ -293,7 +293,7 @@
       "name": "ChunkBlock",
       "github": "BentoBoxWorld/ChunkBlock",
       "ci": "BentoBoxWorld/ChunkBlock",
-      "description": "**One Block, One Chunk**\n\nYou start on a single magic block, confined to a single void chunk. Everything beyond it is a forbidden zone — you literally cannot leave until... Mine the magic one block, build, and raise your island level: every level unlocks the next chunk in a spiral of rings around your starting chunk. Lose levels (deaths, removing blocks) and your outermost chunks lock again — your builds stay, but you can't reach them until you earn the level back.",
+      "description": "**OneBlock, but the chunks around you are locked**\n\nYou start in the void on a single magic block, just like OneBlock: keep mining it to get blocks, mobs and treasure chests as you move through the phases. The twist is that you can't leave your starting chunk until you unlock the one next to it.\n\nMine, build and raise your island level to earn chunks, then hit the border to open the next one in whichever direction you like. If your level drops, the chunks you claimed last lock again. Your builds stay, but you can't reach them until you earn the levels back.\n\nRequires the Level addon.",
       "gamemode": true,
       "versions": {
         "26.4.1": "1.6.0",
