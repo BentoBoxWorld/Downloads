@@ -445,33 +445,24 @@ export default class ApiManager {
         if (addonDatabase === null) return;
         const latestJenkins = await this.getLatestJenkins(addon);
         if (latestJenkins === null) return; // nothing has ever built successfully
-        if (addonDatabase.ciId && addonDatabase.ciId === latestJenkins) return;
         const { artifacts = [] } = await this.getBuild(project, latestJenkins);
-        let assetURL: string | undefined;
-        if (artifacts.length === 1) {
-            assetURL = artifacts[0].fileName;
-        } else {
-            for (let i = 0; i < artifacts.length; i++) {
-                if (
-                    !artifacts[i].fileName
-                        .toLowerCase()
-                        .match(`[a-zA-Z]{3,20}-[0-9.]{1,10}(?:-snapshot-b[0-9]{0,20})?.jar`) &&
-                    i + 1 != artifacts.length
-                )
-                    continue;
-                assetURL = artifacts[i].fileName;
-            }
-        }
-        if (!assetURL) return;
+        // Jenkins says where each file is: `target/` for Maven projects, `build/libs/` for Gradle ones.
+        const jars = artifacts
+            .filter((a) => !/-(?:sources|javadoc)\.jar$/i.test(a.fileName))
+            .map((a) => ({ name: a.fileName, path: a.relativePath }));
+        const jar = pickJarAsset(jars, addon);
+        if (!jar) return;
+        // Compare the file name too, so a wrongly picked JAR is replaced without waiting for a new build.
+        if (addonDatabase.ciId === latestJenkins && addonDatabase.ciJarFile === jar.name) return;
+        const [folder, job] = project.split('/');
+        const file = jar.path.split('/').map(encodeURIComponent).join('/');
         const buffer = await this.getBase64(
-            `https://ci.codemc.io/job/${project.split('/')[0]}/job/${
-                project.split('/')[1]
-            }/lastSuccessfulBuild/artifact/target/${assetURL}`,
+            `https://ci.codemc.io/job/${folder}/job/${job}/${latestJenkins}/artifact/${file}`,
         );
         await addonDatabase.update({
             ci: buffer,
             ciId: latestJenkins,
-            ciJarFile: assetURL,
+            ciJarFile: jar.name,
         });
         const liveAddon = this.addons.find((a) => a.name === addon.name);
         if (liveAddon) liveAddon.versions.beta = String(latestJenkins);
@@ -492,7 +483,7 @@ export default class ApiManager {
         });
     }
 
-    getBuild(project: string, build: number): Promise<{ artifacts?: { fileName: string }[] }> {
+    getBuild(project: string, build: number): Promise<{ artifacts?: { fileName: string; relativePath: string }[] }> {
         return new Promise((res, rej) => {
             this.jenkins.build.get(project, build, (err, data) => {
                 if (err || !data) rej(err ?? new Error(`no reply from Jenkins for ${project} #${build}`));
