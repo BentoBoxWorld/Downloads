@@ -8,8 +8,7 @@ import cookieParser = require('cookie-parser');
 import { ConfigObject } from './config';
 import { upload as blueprintUpload } from './api/submissions';
 import { imageUpload as blogImageUpload } from './api/blog';
-import * as https from 'node:https';
-import axios from 'axios';
+import { reportCrash } from './crashReport';
 
 const config: ConfigObject = JSON.parse(fs.readFileSync('./../config.json').toString());
 
@@ -435,40 +434,6 @@ app.listen(port, () => {
     console.log(`Web server running on http://localhost${portSuffix}/`);
 });
 
-process.on('uncaughtException', async function (err) {
-    const stack = await axios.post('https://paste.md-5.net/documents', err.stack, {
-        headers: { 'Content-Type': 'text/plain' },
-    });
-    console.log('Caught exception: ' + err);
-    console.log('Stack: https://paste.md-5.net/' + stack.data.key);
-
-    if (env.discord_error_webhook_url) {
-        const data = new TextEncoder().encode(
-            JSON.stringify({
-                embeds: [
-                    {
-                        title: '**Website Error**',
-                        description:
-                            'The Downloads Site Has Thrown a new Exception: \n`' +
-                            err +
-                            '`\nStack: https://paste.md-5.net/' +
-                            stack.data.key,
-                        color: 16711680,
-                    },
-                ],
-            }),
-        );
-        const req = https.request({
-            hostname: 'discord.com',
-            port: 443,
-            path: env.discord_error_webhook_url,
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Content-Length': data.length,
-            },
-        });
-        req.write(data);
-        req.end();
-    }
+process.on('uncaughtException', (err) => {
+    void reportCrash(err, env.discord_error_webhook_url);
 });

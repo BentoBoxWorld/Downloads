@@ -440,57 +440,63 @@ export default class ApiManager {
     }
 
     async updateJenkins(addon: AddonsEntity) {
-        const jenkins = this.jenkins;
-        const getBase64 = this.getBase64;
         const project = addon.ci;
         const addonDatabase: DatabaseModel | null = await this.jarCache.findOne({ where: { name: addon.name } });
         if (addonDatabase === null) return;
         const latestJenkins = await this.getLatestJenkins(addon);
+        if (latestJenkins === null) return; // nothing has ever built successfully
         if (addonDatabase.ciId && addonDatabase.ciId === latestJenkins) return;
-        jenkins.build.get(project, latestJenkins, async (err, data) => {
-            let assetURL;
-            if (data.length === 0) {
-                return;
-            } else if (data.artifacts.length === 1) {
-                assetURL = data.artifacts[0].fileName;
-            } else {
-                for (let i = 0; i < data.artifacts.length; i++) {
-                    if (
-                        !data.artifacts[i].fileName
-                            .toLowerCase()
-                            .match(`[a-zA-Z]{3,20}-[0-9.]{1,10}(?:-snapshot-b[0-9]{0,20})?.jar`) &&
-                        i + 1 != data.artifacts.length
-                    )
-                        continue;
-                    assetURL = data.artifacts[i].fileName;
-                }
-                if (!assetURL) return;
+        const { artifacts = [] } = await this.getBuild(project, latestJenkins);
+        let assetURL: string | undefined;
+        if (artifacts.length === 1) {
+            assetURL = artifacts[0].fileName;
+        } else {
+            for (let i = 0; i < artifacts.length; i++) {
+                if (
+                    !artifacts[i].fileName
+                        .toLowerCase()
+                        .match(`[a-zA-Z]{3,20}-[0-9.]{1,10}(?:-snapshot-b[0-9]{0,20})?.jar`) &&
+                    i + 1 != artifacts.length
+                )
+                    continue;
+                assetURL = artifacts[i].fileName;
             }
-            const buffer = await getBase64(
-                `https://ci.codemc.io/job/${project.split('/')[0]}/job/${
-                    project.split('/')[1]
-                }/lastSuccessfulBuild/artifact/target/${assetURL}`,
-            );
-            await addonDatabase.update({
-                ci: buffer,
-                ciId: latestJenkins,
-                ciJarFile: assetURL,
+        }
+        if (!assetURL) return;
+        const buffer = await this.getBase64(
+            `https://ci.codemc.io/job/${project.split('/')[0]}/job/${
+                project.split('/')[1]
+            }/lastSuccessfulBuild/artifact/target/${assetURL}`,
+        );
+        await addonDatabase.update({
+            ci: buffer,
+            ciId: latestJenkins,
+            ciJarFile: assetURL,
+        });
+        const liveAddon = this.addons.find((a) => a.name === addon.name);
+        if (liveAddon) liveAddon.versions.beta = String(latestJenkins);
+    }
+
+    /** Number of the project's last successful build, or null if it has none. */
+    async getLatestJenkins(addon: AddonsEntity): Promise<number | null> {
+        const job = await this.getJob(addon.ci);
+        return job.lastSuccessfulBuild?.number ?? null;
+    }
+
+    getJob(project: string): Promise<{ lastSuccessfulBuild?: { number: number } | null }> {
+        return new Promise((res, rej) => {
+            this.jenkins.job.get(project, (err, data) => {
+                if (err || !data) rej(err ?? new Error(`no reply from Jenkins for ${project}`));
+                else res(data);
             });
-            const liveAddon = this.addons.find((a) => a.name === addon.name);
-            if (liveAddon) liveAddon.versions.beta = String(latestJenkins);
         });
     }
 
-    async getLatestJenkins(addon: AddonsEntity): Promise<number> {
-        const project = addon.ci;
-        return (await this.getJob(project)).lastSuccessfulBuild.number;
-    }
-
-    getJob(project: string): Promise<{ lastSuccessfulBuild: { number: number } }> {
+    getBuild(project: string, build: number): Promise<{ artifacts?: { fileName: string }[] }> {
         return new Promise((res, rej) => {
-            this.jenkins.job.get(project, (err, data) => {
-                res(data);
-                rej(err);
+            this.jenkins.build.get(project, build, (err, data) => {
+                if (err || !data) rej(err ?? new Error(`no reply from Jenkins for ${project} #${build}`));
+                else res(data);
             });
         });
     }
