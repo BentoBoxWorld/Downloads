@@ -23,7 +23,7 @@ export function pickJarAsset<T extends { name: string }>(
     const pool = own.length > 0 ? own : assets;
     if (pool.length === 1) return pool[0];
     const versioned = pool.filter((a) =>
-        /[a-z]{3,20}-[0-9.]{1,10}(?:-snapshot-b[0-9]{0,20})?.jar/.test(a.name.toLowerCase()),
+        /[a-z]{3,20}-[\d.]{1,10}(?:-snapshot-b\d{0,20})?.jar/.test(a.name.toLowerCase()),
     );
     return versioned[versioned.length - 1] ?? own[own.length - 1];
 }

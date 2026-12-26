@@ -105,7 +105,7 @@ export async function fetchHangar(addons: AddonsEntity[]): Promise<DownloadCount
         if (typeof p?.name !== 'string') continue;
         const match = hangarCandidates(p.name)
             .map((c) => names[c])
-            .filter(Boolean)[0];
+            .find(Boolean);
         const n = Number(p?.stats?.downloads);
         if (match && Number.isFinite(n)) out[match] = (out[match] ?? 0) + n;
     }
@@ -219,8 +219,9 @@ function loadCurseforgeIds(): number[] {
 
 function saveCurseforgeIds(ids: number[]): void {
     if (ids.length === 0) return;
+    const sorted = [...ids].sort((a, b) => a - b);
     try {
-        fs.writeFileSync(CURSEFORGE_ID_CACHE, JSON.stringify(ids.sort((a, b) => a - b)));
+        fs.writeFileSync(CURSEFORGE_ID_CACHE, JSON.stringify(sorted));
     } catch (e) {
         console.error('[stats] could not save CurseForge IDs:', (e as Error).message);
     }

@@ -359,24 +359,19 @@ export default function CustomPage(props: Readonly<{ addonTypes: AddonType[] }>)
         );
     }
 
-    function copyUrl() {
-        navigator.clipboard.writeText(
-            `${location.protocol}//${location.host}/custom${
-                value === 'latest' ? '' : `?v=${value}`
-            }${
-                selectedDownloadable.length === 0
-                    ? ''
-                    : '#' +
-                      encodeURI(
-                          '[' +
-                              selectedDownloadable
-                                  .map((a) => '"' + a + '"')
-                                  .join(',') +
-                              ']',
-                      )
-            }`,
-        );
-        setCopied('Copied!');
+    async function copyUrl() {
+        const url = `${location.protocol}//${location.host}/custom${value === 'latest' ? '' : `?v=${value}`}${
+            selectedDownloadable.length === 0
+                ? ''
+                : '#' + encodeURI('[' + selectedDownloadable.map((a) => '"' + a + '"').join(',') + ']')
+        }`;
+        try {
+            await navigator.clipboard.writeText(url);
+            setCopied('Copied!');
+        } catch {
+            // Permission denied, or no clipboard on a non-HTTPS page.
+            setCopied('Copy failed');
+        }
         setTimeout(() => setCopied('Copy share URL'), 2500);
     }
 

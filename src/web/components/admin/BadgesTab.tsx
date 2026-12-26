@@ -54,7 +54,8 @@ function badgeUrl(o: Options, metric: string, addon?: string): string {
     if (o.style !== 'flat') params.push(`style=${o.style}`);
     if (!o.logo) params.push('logo=false');
     const path = addon ? `${encodeURIComponent(addon.replace(/\s+/g, ''))}/${metric}` : metric;
-    return `${o.origin}/badge/${path}.svg${params.length ? `?${params.join('&')}` : ''}`;
+    const query = params.length ? `?${params.join('&')}` : '';
+    return `${o.origin}/badge/${path}.svg${query}`;
 }
 
 function snippet(o: Options, url: string, alt: string): string {
@@ -195,7 +196,7 @@ export default function BadgesTab() {
                         checked={logo}
                         onChange={(e: React.ChangeEvent<HTMLInputElement>) => setLogo(e.currentTarget.checked)}
                     />
-                    Logo
+                    <span>Logo</span>
                 </label>
                 {format !== 'url' && (
                     <label css={tw`flex items-center gap-2`}>
@@ -204,7 +205,7 @@ export default function BadgesTab() {
                             checked={link}
                             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setLink(e.currentTarget.checked)}
                         />
-                        Link to download site
+                        <span>Link to download site</span>
                     </label>
                 )}
             </div>
