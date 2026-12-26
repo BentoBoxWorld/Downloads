@@ -343,6 +343,7 @@ export class BlogManager {
             dateModified: new Date(post.updatedAt).toISOString(),
             mainEntityOfPage: canonical,
         });
+        const safeJsonLd = jsonLd.replace(/</g, String.raw`\u003c`);
         const tags = [
             `    <title>${title} — BentoBox Blog</title>`,
             `    <meta name="description" content="${desc}" />`,
@@ -360,7 +361,7 @@ export class BlogManager {
             `    <meta name="twitter:title" content="${title}" />`,
             `    <meta name="twitter:description" content="${desc}" />`,
             twImage,
-            `    <script type="application/ld+json">${jsonLd.replace(/</g, String.raw`\u003c`)}</script>`,
+            `    <script type="application/ld+json">${safeJsonLd}</script>`,
         ]
             .filter(Boolean)
             .join('\n');
@@ -848,16 +849,16 @@ function processCallouts(html: string): string {
     return html.replace(
         /<blockquote>([\s\S]*?)<\/blockquote>/g,
         (match: string, inner: string): string => {
-            const m = /^\s*<p>\s*\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\](?:\s|<br\s*\/?>)*([\s\S]*)$/i.exec(
+            const m = /^\s*<p>\s*\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\](?:\s|<br\s*\/?>)*/i.exec(
                 inner,
             );
             if (!m) return match;
             const type = m[1].toLowerCase();
             const label = type.charAt(0).toUpperCase() + type.slice(1);
-            // m[2] is the rest of the blockquote starting from the body of
+            // What follows the marker is the rest of the blockquote starting from the body of
             // the first <p>. It already contains the closing </p> and any
             // following block elements that markdown-it emitted.
-            const body = `<p>${m[2]}`;
+            const body = `<p>${inner.slice(m[0].length)}`;
             return `<div class="callout callout-${type}"><div class="callout-title">${label}</div>${body}</div>`;
         },
     );
